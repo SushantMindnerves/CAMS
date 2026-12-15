@@ -1,0 +1,57 @@
+﻿@model CAMS.Models.Company
+@{
+    ViewBag.Title = "Add";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="margin:10px;">
+    @if (Model == null)
+    {
+        <h4 style="display:inline;">New Company</h4>
+    }
+    else
+    {
+        <h4 style="display:inline;">Edit Company</h4>
+    }
+
+    <a href="@Url.Action("list", "Company")" class="btn btn-info btn-sm" style="float:right;">
+        <i class="fa fa-arrow-circle-o-left fa-1x icon-white" style="font-size: 25px;"></i>
+    </a>
+</div>
+<hr />
+<div class="row" style="margin:10px;">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                @using (Html.BeginForm((Model == null) ? "Save" : "Update", "Company"))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(model => model.Id)
+                    <div class="row">
+                        <div class="col-lg-11">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.CompName)
+                                @Html.EditorFor(model => model.CompName, new { htmlAttributes = new { @class = "form-control", @placeholder = "Company Name", @autocomplete = "off" } })
+                                @Html.ValidationMessageFor(model => model.CompName, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-11">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Location)
+                                @Html.EditorFor(model => model.Location, new { htmlAttributes = new { @class = "form-control", @placeholder = "Location Name", @autocomplete = "off" } })
+                                @Html.ValidationMessageFor(model => model.Location, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <button class="btn btn-block btn-info"><i class="fa fa-save"></i>  @(Model == null ? "Save" : "Update")</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

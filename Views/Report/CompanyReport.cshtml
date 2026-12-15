@@ -1,0 +1,374 @@
+﻿@{
+    ViewBag.Title = "CompanyReport";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@using System.Data;
+@using CAMS.Models;
+@model System.Data.DataTable
+@{LoginModel LoginDetails = (LoginModel)HttpContext.Current.Session["__userDetails"]; }
+<div style="margin:10px;">
+    <h4 style="display:inline;">Timesheeet</h4>
+    @*<p style="display: inline;padding: 5px;">Check company wise reports.</p>*@
+    <hr />
+</div>
+<div style="margin:10px;">
+    <div class="card">
+        <div class="card-body">
+            @using (@Html.BeginForm("CompanyReport", "Report", FormMethod.Post))
+            {
+            <div class="form-row">
+                <div class="col-lg-4 col-md-4">
+                    <label class="form-control" style="border:none;"> Select Vendor Company: </label>
+                    @Html.DropDownList("CompanyID", (IEnumerable<SelectListItem>)ViewBag.CompanyList, "--Select Company--", new { @required = "required", @class = "form-control", @id = "ComapnyId" })
+                </div>
+                <br />
+                @if (ViewBag.TeamList != null)
+                {
+                    <div class="col-lg-2 col-md-2">
+                        <label class="form-control" style="border:none;"> Select Team: </label>
+                        @Html.DropDownList("TeamID", (IEnumerable<SelectListItem>)ViewBag.TeamList, "--Select Team--", new { @required = "required", @class = "form-control", id = "TeamId" })                        
+
+                    </div>
+                }
+                else
+                {
+                    <div class="col-lg-2 col-md-2">
+                        <label class="form-control" style="border:none;"> Select Team: </label>                       
+                        @Html.DropDownList("TeamID", new SelectList(" "), "--Select Team--", new { @required = "required", @class = "form-control", id = "TeamId" })
+
+                    </div>
+                }
+
+                <br />
+
+                <div class="col-lg-2 col-md-2">
+                    <label class="form-control" style="border:none;"> Select Month: </label>
+                    <div class="input-group">
+                        @Html.TextBox("month", string.Empty, new { @class = "form-control datepicker", id = "month", @autocomplete = "off", @readonly = "readonly" })
+                        <label class="input-group-addon" for="month"><span class="fa fa-calendar"></span></label>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-2">
+                    <button type="Submit" class="btn btn-block btn-info btn-margin" id="View"><i class="fa fa-eye"></i>  View </button>
+                </div>
+                @if (ViewBag.DataCount > 0)
+                {
+                <div class="col-lg-1">
+                    <button type="Submit" class="btn btn-block btn-success btn-margin" id="exportToExcel" formaction='@Url.Action("CompanyExport", "Report")' data-toggle="tooltip" title="Generate Excel"><i class="fa fa-file-excel-o" style="font-size:20px;"></i></button>
+                </div>
+                <div class="col-lg-1">
+                    @{ if (ViewBag.TimeSheet.Rows.Count > 0)
+                        {
+                            DataRow dr = ViewBag.TimeSheet.Rows[0];
+                            if (!(dr["VerifyBy"].ToString() == "" || dr["ReviewBy"].ToString() == ""))
+                            {
+                                <button type="Submit" class="btn btn-block btn-danger btn-margin" id="exportToPDF" formaction='@Url.Action("GenerateTimeSheetPDF", "Report")' data-toggle="tooltip" title="Generate PDF"><i class="fa fa-file-pdf-o" style="font-size:20px;"></i></button>
+                            }
+                        }
+                    }
+                </div>
+                        }
+            </div>
+                @*</div>*@
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.Rows.Count > 0)
+{
+    <div style="margin:10px;">
+        <div class="card">
+            <div class="card-header"><span id="company_name"></span> Attendances</div>
+            <div class="card-body">
+                @{ if (ViewBag.TimeSheet.Rows.Count > 0)
+                    {
+                        DataRow dr = ViewBag.TimeSheet.Rows[0];
+                        if (!(dr["VerifyBy"].ToString() == "" || dr["ReviewBy"].ToString() == ""))
+                        {
+                            <div class="col-lg-12">
+                                <p style="color:forestgreen;">This TimeSheet is verified by  @dr["VerifyName"] on @dr["VerifyDate"] and reviewed by @dr["ReviewName"] on @dr["ReviewDate"]</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-lg-12">
+                                <p style="color:forestgreen;">This TimeSheet is verified by  @dr["VerifyName"] on @dr["VerifyDate"] and pending for Review.</p>
+                            </div>
+                        }
+                    }
+                }
+                <table id="TimesheetReport" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+                    <thead>
+                        <tr style="background-color: #627588;color: #fff;">
+                            @foreach (DataColumn col in Model.Columns)
+                            {
+                                <th>@col.Caption</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow row in Model.Rows)
+                        {
+                            int i = 0;
+                            <tr>
+                                @foreach (var cell in row.ItemArray)
+                                {
+
+                                    if (i == 0)
+                                    {
+                                        <td>@Convert.ToDateTime(cell).ToString("dd-MMM-yy")</td>
+                                    }
+                                    else
+                                    {
+                                        if (Convert.ToString(cell) == "")
+                                        {
+                                            <td>AB</td>
+                                        }
+                                        else
+                                        {
+                                            <td>@Convert.ToString(cell)</td>
+                                        }
+                                    }
+                                    i++;
+                                }
+                            </tr>
+                        }
+                        @if (Model.Columns.Count > 0)
+                        {
+                            <tr>
+                                <td colspan="2" align="center">Total Present</td>
+                                <td style="display: none"></td>
+                                @for (int i = 2; i < Model.Columns.Count; i++)
+                                {
+                                    float present = Model.Select("[" + Model.Columns[i].Caption + "]='PR'").Length;
+                                    float halfdays = Model.Select("[" + Model.Columns[i].Caption + "]='HD'").Length;
+                                    if (halfdays > 0)
+                                    {
+                                        present = present + (halfdays / 2);
+                                    }
+                                    <td align="center">@present</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td colspan="2" align="center">Flexi Leaves + Comp-Off + Holiday</td>
+                                <td style="display: none"></td>
+                                @for (int i = 2; i < Model.Columns.Count; i++)
+                                {
+                                    int day = Model.Select("[" + Model.Columns[i].Caption + "]='FL' OR [" + Model.Columns[i].Caption + "]='COL' OR [" + Model.Columns[i].Caption + "]='PH' OR [" + Model.Columns[i].Caption + "]='FLB' OR [" + Model.Columns[i].Caption + "]='SP'").Length;
+                                    <td align="center">@day</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td colspan="2" align="center">Total Leaves</td>
+                                <td style="display: none"></td>
+                                @for (int i = 2; i < Model.Columns.Count; i++)
+                                {
+                                    float CompleteLeave = Model.Select("[" + Model.Columns[i].Caption + "]='PL' OR [" + Model.Columns[i].Caption + "]='AB'").Length;
+                                    float Absent = Model.Select("[" + Model.Columns[i].Caption + "] is null").Length;
+                                    float halfdays = Model.Select("[" + Model.Columns[i].Caption + "]='HD'").Length;
+                                    if (halfdays > 0)
+                                    {
+                                        CompleteLeave = Absent + CompleteLeave + (halfdays / 2);
+                                    }
+                                    else
+                                    {
+                                        CompleteLeave = Absent + CompleteLeave;
+                                    }
+                                    <td align="center">@CompleteLeave</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td colspan="2" align="center">Round Off</td>
+                                <td style="display: none"></td>
+                                @for (int i = 2; i < Model.Columns.Count; i++)
+                                {
+                                    var daysInMonth = Convert.ToInt32(ViewBag.DaysinMonth);
+                                    var noOfWeekOff = Convert.ToInt32(Model.Select("[" + Model.Columns[i].Caption + "]='WO'").Length);
+                                    double notJoinedDays = Convert.ToInt32(Model.Select("[" + Model.Columns[i].Caption + "]='" + ViewBag.notJoinedString + "'").Length);
+
+                                    var days = (daysInMonth - noOfWeekOff);
+                                    var billingDays = 24.0;
+
+                                    if (notJoinedDays > 0)
+                                    {
+                                        int holidays = Model.Select("[" + Model.Columns[i].Caption + "]='FL' OR [" + Model.Columns[i].Caption + "]='COL' OR [" + Model.Columns[i].Caption + "]='PH' OR [" + Model.Columns[i].Caption + "]='FLB' OR [" + Model.Columns[i].Caption + "]='SP'").Length;
+
+                                        billingDays = ((daysInMonth - notJoinedDays) / daysInMonth) * 24.0;
+
+                                        double count = billingDays - ((daysInMonth - notJoinedDays) - noOfWeekOff);
+                                        int iCount = (int)Math.Round(count);
+                                        <td align="center"> @iCount </td>
+                                    }
+                                    else
+                                    {
+                                        if (days > billingDays)
+                                        {
+                                            <td align="center"> -1 </td>
+                                        }
+                                        if (days < billingDays)
+                                        {
+                                            double count = billingDays - days;
+                                            <td align="center"> @count </td>
+                                        }
+                                        if (days == billingDays)
+                                        {
+                                            <td align="center">0</td>
+                                        }
+                                    }
+                                }
+                            </tr>
+                            <tr>
+                                <td colspan="2" align="center"><b>Total Billable Days</b></td>
+                                <td style="display: none"></td>
+                                @for (int i = 2; i < Model.Columns.Count; i++)
+                                {
+                                    double halfday = Model.Select("[" + Model.Columns[i] + "]='HD'").Length;
+                                    double present = Model.Select("[" + Model.Columns[i] + "]='PR'").Length + (halfday / Convert.ToInt32(2));
+                                    int holidays = Model.Select("[" + Model.Columns[i].Caption + "]='FL' OR [" + Model.Columns[i].Caption + "]='COL' OR [" + Model.Columns[i].Caption + "]='PH' OR [" + Model.Columns[i].Caption + "]='FLB' OR [" + Model.Columns[i].Caption + "]='SP'").Length;
+                                    var roundOff = Convert.ToInt32(ViewBag.DaysinMonth) - Model.Select("[" + Model.Columns[i].Caption + "]='WO'").Length;
+                                    double notJoinedDays = Convert.ToInt32(Model.Select("[" + Model.Columns[i].Caption + "]='" + ViewBag.notJoinedString + "'").Length);
+                                    double billingDays = 24.0;
+
+                                    double round_Off = 0.0;
+                                    var daysInMonth = Convert.ToInt32(ViewBag.DaysinMonth);
+
+                                    int iRoundOff = 0;
+
+                                    if (notJoinedDays == 0)
+                                    {
+                                        if (roundOff > billingDays)
+                                        {
+                                            present = present - 1;
+                                        }
+                                        if (roundOff < billingDays)
+                                        {
+                                            present = present + (billingDays - roundOff);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        var noOfWeekOff = Convert.ToInt32(Model.Select("[" + Model.Columns[i].Caption + "]='WO'").Length);
+                                        billingDays = ((daysInMonth - notJoinedDays) / daysInMonth) * 24.0;
+
+                                        round_Off = billingDays - ((daysInMonth - notJoinedDays) - noOfWeekOff);
+                                        iRoundOff = (int)Math.Round(round_Off);
+                                        //  present = present + round_Off;
+                                        present = present + iRoundOff;
+                                    }
+
+                                    <td align="center"><b>@(present + holidays)</b></td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="row" id="TimesheetApprove" style="margin-top:10px;">
+                    @if (ViewBag.TimeSheet.Rows.Count == 0 && ViewBag.Managers.Rows.Count > 0)
+                    {
+                        //if (ViewBag.Managers.Rows[0]["SManagerId"].ToString() == LoginDetails.DomainID && ViewBag.Managers.Rows[0]["TManagerId"].ToString()== LoginDetails.DomainID)
+                        if (ViewBag.Managers.Select("SManagerId = '" + LoginDetails.DomainID + "'").Length > 0 && ViewBag.Managers.Select("TManagerId = '" + LoginDetails.DomainID + "'").Length > 0)
+                        {
+                            <div class="col-md-2">
+                                <button type="button" id="ReviewVerify" class="btn btn-success"><i class="fa fa-check-square"></i> Verify & Review Timesheet</button>
+                            </div>
+                        }
+                        else
+                        {
+                            // if (ViewBag.Managers.Rows[0]["SManagerId"].ToString() == LoginDetails.DomainID)
+                            if (ViewBag.Managers.Select("SManagerId = '" + LoginDetails.DomainID + "'").Length > 0)
+                            {
+                                <div class="col-md-2">
+                                    <button type="button" id="review" class="btn btn-success"><i class="fa fa-check-square"></i> Verify Timesheet</button>
+                                </div>
+                            }
+                        }
+
+                    }
+                    else if (ViewBag.TimeSheet.Rows.Count > 0 && ViewBag.Managers.Rows.Count > 0)
+                    {
+                        //if (ViewBag.Managers.Rows[0]["TManagerId"].ToString() == LoginDetails.DomainID && ViewBag.TimeSheet.Rows[0]["ReviewBy"].ToString() == "")
+                        if (ViewBag.Managers.Select("TManagerId = '" + LoginDetails.DomainID + "'").Length > 0 && ViewBag.TimeSheet.Rows[0]["ReviewBy"].ToString() == "")
+                        {
+                            <div class="col-md-2">
+                                <button type="button" id="review" class="btn btn-success"><i class="fa fa-check-square"></i> Review Timesheet</button>
+                            </div>
+                        }
+                    }
+                    @*else if ((ViewBag.TimeSheet.Rows[0]["VerifyBy"].ToString() == "" && LoginDetails.Role == "Manager") || (ViewBag.TimeSheet.Rows[0]["ReviewBy"].ToString() == "" && LoginDetails.Role == "TManager"))
+                        {
+                            <div class="col-md-2">
+                                <button type="button" id="review" class="btn btn-success" ><i class="fa fa-check-square"></i> @(LoginDetails.Role == "Manager" ? "Verify Timesheet" : "Review Timesheet")</button>
+                            </div>
+                        }*@
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div style="margin:10px;">
+        <div class="card">
+            <div class="card-body">
+                <span style="color:red;">No data available!!</span>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Bootstrap modal popup -->
+<div class="modal fade" id="TimesheetModal" tabindex="-1" role="dialog" aria-labelledby="TimesheetModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header alert alert-danger">
+                <h4 class="modal-title" id="TimesheetModalLabel">Information</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="success-message"> </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success mark-confirm">OK</button>
+                <button class="btn btn-default" id="modalcancel" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End of the boostrap modal popup -->
+
+<style>
+    .ui-datepicker-calendar {
+        display: none;
+    }
+
+    .btn-margin {
+        margin-top: 42px;
+    }
+</style>
+
+<script>
+    $(document).ready(function () {
+        $("#ComapnyId").change(function () {
+            CompanyChanged();
+        });
+        $("#View").click(function () {
+            if ($("#TeamId").val() == '')
+                alert("Team is not selected");
+        })        
+    })
+    function ClearTeam() {
+        $("#TeamId").empty();
+        $("#TeamId").append("<option value = ''>--Select Team--</ option>");
+    }
+    function CompanyChanged() {
+         $.get('@Url.Action("GetTeamList", "Report")', { CompId: $("#ComapnyId").val() }, function (data) {
+             ClearTeam();
+             $.each(data, function (index, row) {
+                $("#TeamId").append("<option value = '" + row.Value + "'>" + row.Text + "</ option>")
+            })
+        })
+    };
+</script>

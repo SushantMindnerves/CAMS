@@ -1,0 +1,176 @@
+﻿@model CAMS.Models.LoginModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Login - CAMS</title>
+    <link rel="shortcut icon" href="~/images/favicon.ico" type="images/favicon.ico">
+    <link href="~/Content/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/logcss/Login.css" rel="stylesheet" />
+    <link href="~/Content/customstyle.css" rel="stylesheet" />
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    @*<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" />*@
+    @*<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">*@
+    @*<script src="//ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>*@
+    @*<script src="//cdnjs.cloudflare.com/ajax/libs/popper.js/1.13.0/umd/popper.min.js"></script>*@
+    @*<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>*@
+    @*<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>*@
+    <link href="~/Content/jquery-ui.css" rel="stylesheet" />
+    <script src="~/Scripts/jquery.min.js"></script>
+    <script src="~/Scripts/popper.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery-ui.js"></script>
+    <script src="~/Scripts/jquery.validate.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+    <link href="~/Content/timepicker.css" rel="stylesheet" />
+    <script src="~/Scripts/timepicker.js"></script>
+</head>
+<body>
+        <div id="login">
+            @using (Html.BeginForm("LoginUser", "Login", FormMethod.Post, new { @class = "login" }))
+            {
+                <img src="~/images/suzlon-logo.png">
+                <h1>CAMS</h1>
+                @Html.AntiForgeryToken()
+                @Html.TextBoxFor(m => m.DomainID, null, new { placeholder = "Username", autofocus = "autofocus" })
+                @Html.ValidationMessageFor(m => m.DomainID, null, new { @class = "validation", @style = "color:red" })
+                @Html.PasswordFor(m => m.Password, new { placeholder = "Password", autofocus = "autofocus" })
+                @Html.ValidationMessageFor(m => m.Password, null, new { @class = "validation", @style = "color:red" })
+                <button id="Login" type="submit">Sign in</button>
+                <div class="row">
+                    <div class="col-sm-12" style="padding-top:10px;">
+                        @if ((string)TempData["errormsg"] != null)
+                        {
+                            <span style="color:red;">@TempData["errormsg"]</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+    <!-- Bootstrap modal popup -->
+    <div class="modal fade" id="AttendanceModal" tabindex="-1" role="dialog" aria-labelledby="AttendanceModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header alert alert-danger">
+                    <h4 class="modal-title" id="myModalLabel">Information</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="success-message">Mark your Attendance? </p>
+                    <div style="margin: 0px 20px; display:none;" id="timeDiv">
+                        <div class="row">
+                            <label class="control-label">Entry Time</label>
+                            <div class="input-group margin-bottom-sm">
+                                <input type="text" id="time" class="form-control" placeholder="Entry Time" readonly>
+                                <label class="input-group-addon" for="time">
+                                    <span class="fa fa-clock-o" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="control-label">Reason</label>
+                            <textarea id="reason" class="form-control" rows="3" placeholder="Reason"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-success mark-attendance">OK</button>
+                    <button class="btn btn-success mark-punch">Submit</button>
+                    <button class="btn btn-default" id="manual-punch">Manual Punch</button>
+                    <button class="btn btn-default cancel-punch" data-dismiss="modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End of the boostrap modal popup -->
+
+    <style>
+        .border-red{
+            border:1px solid Red;
+        }
+        .border-green{
+            border:1px solid green;
+        }
+    </style>
+    <script>
+     $(document).ready(function () {
+            $(".mark-punch").hide();
+            $(".cancel-punch").hide();
+            $('#time').timepicker();
+            var succes = '@TempData["SuccessMsg"]';
+            if (succes != "")
+                $('#AttendanceModal').modal('show');
+
+
+        $('#manual-punch').click(function () {
+            $(".success-message").hide();
+            $("#timeDiv").show();
+            $('.mark-attendance').text("Cancel");
+            $('.mark-attendance').removeClass('btn-success').addClass('btn-default');
+            $('.mark-punch').show();
+            $('#manual-punch').hide();
+        });
+
+        $(".mark-punch").click(function () {
+            if ($("#time").val() == "" && $("#reason").val() == "")
+                $("#time,#reason").css("border","1px solid red");
+            else if ($("#time").val() == "" && $("#reason").val() != "") {
+                $("#time").css("border", "1px solid red");
+                $("#reason").css("border", "1px solid green");
+            }
+            else if ($("#time").val() != "" && $("#reason").val() == "") {
+                $("#time").css("border", "1px solid green");
+                $("#reason").css("border", "1px solid red");
+            }
+            else {
+                $("#time, #reason").css("border","1px solid green");
+                $.fn.storedPunchDetails($("#time").val(), $("#reason").val())
+            }
+        });
+
+        $(".cancel-punch").click(function () {
+            var url = '@Url.Action("Index", "Dashboard")';
+            window.location.href = url;
+        });
+
+        $(".mark-attendance").click(function () {
+            $.fn.storedPunchDetails("", "");
+        });
+     });
+
+    (function ($) {
+        $.fn.storedPunchDetails = function (time,reason) {
+            var iData = { 'PunchTime': time, 'Reason': reason };
+            $.ajax({
+                url: '@Url.Action("MarkAttendance","Login")',
+                data: iData,
+                type: 'POST',
+                success: function (response) {
+                    if (response.success) {
+                        console.log(response.Message);
+                        $(".success-message").text(response.Message);
+                        $(".success-message").show();
+                        $(".cancel-punch").show();
+                        $("#manual-punch").hide();
+                        $(".mark-attendance").hide();
+                        $(".mark-punch").hide();
+                        $("#timeDiv").hide();
+                    }
+                },
+                error: function (response) {
+                    console.log(response);
+                }
+            });
+        };
+    })(jQuery);
+    </script>
+</body>
+</html>

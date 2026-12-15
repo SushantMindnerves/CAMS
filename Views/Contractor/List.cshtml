@@ -1,0 +1,74 @@
+﻿@using CAMS.Models;
+@model IEnumerable<Contractor>
+@{
+    ViewBag.Title = "Contractor List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="margin:10px;">
+        <h4 style="display:inline;">Manage Contractors</h4>
+        <a href="@Url.Action("Add", "Contractor")" class="btn btn-info" style="float:right;">
+            <i class="fa fa-plus icon-white"></i>
+            <span>
+                <strong>New Contractor</strong>
+            </span>
+        </a>
+</div>
+<hr />
+<div style="margin:10px;">
+    <table id="tblContactor" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+        <thead>
+            <tr style="background-color: #627588;color: #fff;">
+                <th>Domain</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Team</th>
+                <th>Company</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.DomainId</td>
+                    <td>@item.Name</td>
+                    <td>@item.Email</td>
+                    <td>@item.Team</td>
+                    <td>@item.Company</td>
+                    @if (item.isActive) {
+                        <td align="center"><a href="javascript:void(0)" id="active_@item.Id" class="active-prompt" title="Active"><i class="fa fa-check-square-o" style="font-size:18px; color:forestgreen;"></i></a></td>
+                    } else {
+                        <td align="center"><a href="javascript:void(0)" id="inactive_@item.Id" class="inactive-prompt" title="In-Active"><i class="fa fa-window-close-o" style="font-size:18px; color:orangered;"></i></a></td>
+                    }
+                    <td align="center">
+                        <a href="@Url.Action("Edit","Contractor", new { id = item.Id } )" title="Edit"><i class="fa fa-pencil-square-o" style="font-size:18px; color:chocolate;"></i></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@*@Url.Action("changeStatus", "Contractor", new { id = item.Id })*@
+<!-- Bootstrap modal popup -->
+<div class="modal fade" id="ContractorModal" tabindex="-1" role="dialog" aria-labelledby="ContractorModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header alert alert-danger">
+                <h4 class="modal-title" id="ContractorModalLabel">Information</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="success-message">Are you sure to In-active Contractor?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success contactor-status">OK</button>
+                <button class="btn btn-default cancel-status" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End of the boostrap modal popup -->

@@ -1,0 +1,152 @@
+﻿@model CAMS.Models.Contractor
+@{
+    ViewBag.Title = "Add Contractor";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="margin:10px;">
+    @if (Model == null)
+    {
+        <h4 style="display:inline;">New Contractor</h4>
+    }
+    else
+    {
+        <h4 style="display:inline;">Edit Contractor</h4>
+    }
+
+    <a href="@Url.Action("list", "contractor")" class="btn btn-info btn-sm" style="float:right;">
+        <i class="fa fa-arrow-circle-o-left fa-1x icon-white" style="font-size: 25px;"></i>
+    </a>
+</div>
+<hr />
+<div class="row" style="margin:10px;">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                @using (Html.BeginForm((Model==null)?"Save":"Update", "Contractor"))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(model => model.Id)
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.DomainId)
+                                @if (Model == null) {
+                                    @Html.EditorFor(model => model.DomainId, new { htmlAttributes = new { @class = "form-control", @placeholder = "Domain Id", @autocomplete = "off" } })
+                                } else {
+                                    @Html.EditorFor(model => model.DomainId, new { htmlAttributes = new { @class = "form-control", @placeholder = "Domain Id", @autocomplete = "off", @readonly = true } })
+                                }
+                                @Html.ValidationMessageFor(model => model.DomainId, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Name)
+                                @Html.EditorFor(model => model.Name, new { htmlAttributes = new { @class = "form-control", @placeholder = "Full Name", @autocomplete = "off" } })
+                                @Html.ValidationMessageFor(model => model.Name,"", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Email)
+                                @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control", @placeholder="Email Address", @autocomplete = "off"} })
+                                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.FManager)
+                                @Html.DropDownListFor(model => model.FManager,(IEnumerable<SelectListItem>)ViewBag.ReportManger, "--Select Manager--" , new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.FManager, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.SManager)
+                                @Html.DropDownListFor(model => model.SManager, (IEnumerable<SelectListItem>)ViewBag.VerifyManager, "--Select Manager--", new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.SManager, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.TManager)
+                                @Html.DropDownListFor(model => model.TManager, (IEnumerable<SelectListItem>)ViewBag.ReviewManager, "--Select Manager--", new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.TManager, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Team)
+                                @Html.DropDownListFor(model => model.Team, (IEnumerable<SelectListItem>)ViewBag.TeamList, "--Select Team--", new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.Team, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Company)
+                                @Html.DropDownListFor(model => model.Company, (IEnumerable<SelectListItem>)ViewBag.CompanyList, "--Select Company--", new { @class = "form-control" })
+                                @Html.ValidationMessageFor(model => model.Company, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <label>Date Of Birth</label>
+                            <div class="input-group">
+                                @Html.TextBoxFor(model => model.BirthDate, "{0:dd-MMM-yyyy}", new { @class = "form-control dobdatepicker", @readonly = "readonly", @placeholder = "Please Select Date" })
+                                <label class="input-group-addon" for="BirthDate">
+                                    <span class="fa fa-calendar"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <label>Joining Date</label>
+                            <div class="input-group">
+                                @Html.TextBoxFor(model => model.JoiningDate, "{0:dd-MMM-yyyy}", new { @class = "form-control", @id= "joindate", @readonly = "readonly", @placeholder = "Please Select Date" })
+                                <label class="input-group-addon" for="joindate">
+                                    <span class="fa fa-calendar"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <label></label>
+                            <div style="margin-top:15px;">
+                                @if (Model != null &&  Convert.ToDateTime(Model.RelieveDate).Date != DateTime.Now.Date){
+                                    <input type="checkbox" id="isRelieve" name="Relieve" checked>
+                                }else{
+                                    <input type="checkbox" id="isRelieve" name="Relieve">
+                                }
+                                <label for="isRelieve">Is Relieve</label>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <label>Relieving Date</label>
+                            <div class="input-group">
+                                @if (Model != null && Convert.ToDateTime(Model.RelieveDate).Date != DateTime.Now.Date)
+                                {
+                                    @Html.TextBoxFor(model => model.RelieveDate, "{0:dd-MMM-yyyy}", new { @class = "form-control", @id = "relievedate", @readonly = "readonly", @placeholder = "Please Select relieve Date" })
+                                }
+                                else
+                                {
+                                    @Html.TextBoxFor(model => model.RelieveDate, "{0:dd-MMM-yyyy}", new { @class = "form-control", @id = "relievedate", @readonly = "readonly", @placeholder = "Please Select relieve Date", @disabled = true })
+                                }
+                                <label class="input-group-addon" for="relievedate">
+                                    <span class="fa fa-calendar"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top:15px;">
+                        <div class="col-lg-2">
+                            <button class="btn btn-block btn-info"><i class="fa fa-save"></i>  @(Model==null?"Save":"Update")</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

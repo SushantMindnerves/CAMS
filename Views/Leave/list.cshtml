@@ -1,0 +1,295 @@
+﻿@using CAMS.Models;
+@{LoginModel LoginDetails = (LoginModel)HttpContext.Current.Session["__userDetails"]; }
+@{
+    ViewBag.Title = "Leave List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model IEnumerable<CAMS.Models.LeaveModel>
+<div style="margin:10px;">
+        <h4 style="display:inline;">Manage Attendance</h4>
+        @*<p style="display: inline;padding: 5px;">Manage Attendances</p>*@
+        
+        @if (LoginDetails.RoleId != 5)
+        {
+            <a href="@Url.Action("Add", "Leave")" class="btn btn-info" style="float:right;">
+                <i class="fa fa-plus icon-white"></i>
+                <span>
+                    <strong>Apply Leave</strong>
+                </span>
+            </a>
+        }
+</div>
+<hr />
+<div style="margin:10px;" id="ManageLeave">
+    @if (LoginDetails.RoleId == 5)
+    {
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#appoved">Approval Requests</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#cancel">Cancellation Requests</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#punch">Manual Attendance</a>
+            </li>
+        </ul>
+        <div class="tab-content">
+            <!-- Approved Leave Tab -->
+            <div id="appoved" class="container tab-pane active">
+                <br>
+                @using (Html.BeginForm("changeBulkApproved", "Leave", FormMethod.Post))
+                {
+                int i = 0;
+                <table id="approvallisttbl" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+                    <thead>
+                        <tr style="background-color: #627588;color: #fff;">
+                            <th><input type="checkbox" id="headChk" name="headChk" style="margin-top:5px;"></th>
+                            <th>Leave Date</th>
+                            <th>Domain Name</th>
+                            <th>Leave Type</th>
+                            <th>Leave Sub Type</th>
+                            <th style="display:none"></th>
+                            <th>Status</th>
+                            <th>Remark</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            if (item.status == "Pending")
+                            {
+                                <tr>
+                                    <td align="center"><input type="checkbox" value="@item.Id" name="bodyChk[]" id="bodyChk" + @i></td>
+                                    <td>@item.LeaveDate.ToString("dd-MMM-yy")</td>
+                                    <td>@item.domain</td>
+                                    <td>@item.LeaveType</td>
+                                    <td>@item.LeaveSubType</td>
+                                    <td style="display:none"></td>
+                                    <td>@item.status</td>
+                                    <td>@item.Remark</td>
+                                    <td>
+                                        <a href="javascript:void(0)" id="approval_@item.Id" class="btn btn-success btn-sm approved-prompt" title="Approved"><i class="fa fa-check-square"></i> Approve</a> &nbsp; |&nbsp;
+                                        <a href="javascript:void(0)" id="approval_@item.Id" class="btn btn-sm reject-prompt" style="background-color:#ff8080; color:white;" title="Reject"><i class="fa fa-window-close"></i> Reject</a>
+                                    </td>
+                                </tr>
+                            }
+                            i++;
+                        }
+                    </tbody>
+                </table>
+                <div class="card-body" id="form_submit" style="display:none;">
+                    <div class="row">
+                        <div class="col-lg-2">
+                            <button type="submit" class="btn btn-block btn-success btn-approve"><i class="fa fa-check-square"></i>  Approve</button>
+                        </div>
+                        <div class="col-lg-2"> 
+                            <button type="submit" class="btn btn-block btn-reject" style="background-color:#ff8080;color:white;" formaction='@Url.Action("changeBulkReject", "Leave")'><i class="fa fa-window-close"></i>  Reject</button>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+
+            <!-- Leave Cancellation Tab -->
+            <div id="cancel" class="container tab-pane fade">
+                <br>
+                @using (Html.BeginForm("CancelledApproval", "Leave", FormMethod.Post))
+                {
+                    int i = 0;
+                    <table id="Cancellisttbl" class="display" cellspacing="0"  style="font-size:12px;font-family: arial;" border="1">
+                        <thead>
+                            <tr style="background-color: #627588;color: #fff;">
+                                <th><input type="checkbox" id="cancelheadChk" name="cancelheadChk" style="margin-top:5px;"></th>
+                                <th>Leave Date</th>
+                                <th>Domain Name</th>
+                                <th>Leave Type</th>
+                                <th>Leave Sub Type</th>
+                                <th style="display:none"></th>
+                                <th>Status</th>
+                                <th>Remark</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                if (item.status == "Pending for Cancelled")
+                                {
+                                    <tr>
+                                        <td align="center"><input type="checkbox" value="@item.Id" name="cancelbodyChk[]" id="cancelbodyChk" + @i></td>
+                                        <td>@item.LeaveDate.ToString("dd-MMM-yy")</td>
+                                        <td>@item.domain</td>
+                                        <td>@item.LeaveType</td>
+                                        <td>@item.LeaveSubType</td>
+                                        <td style="display:none"></td>
+                                        <td>@item.status</td>
+                                        <td>@item.Remark</td>
+                                        <td>
+                                            <a href="javascript:void(0)" id="cancel_@item.Id" class="btn btn-success btn-sm approved-prompt" title="Approved"><i class="fa fa-check-square"></i> Approve</a> &nbsp; |&nbsp;
+                                            <a href="javascript:void(0)" id="cancel_@item.Id" class="btn btn-sm reject-prompt" style="background-color:#ff8080; color:white;" title="Reject"><i class="fa fa-window-close"></i> Reject</a>
+                                        </td>
+                                    </tr>
+                                }
+                                i++;
+                            }
+                        </tbody>
+                    </table>
+                    <div class="card-body" id="cancel_form_submit" style="display:none;">
+                        <div class="row">
+                            <div class="col-lg-2">
+                                <button type="submit" class="btn btn-block btn-success btn-approve"><i class="fa fa-check-square"></i>  Approve</button>
+                            </div>
+                            <div class="col-lg-2">
+                                <button type="submit" class="btn btn-block btn-reject" style="background-color:#ff8080;color:white;" formaction="@Url.Action("CancellationRejected","Leave")"><i class="fa fa-window-close"></i>  Reject</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Punch Details tab -->
+            <div id="punch" class="container tab-pane fade">
+                <br>
+                @using (Html.BeginForm("PunchAppoval", "Leave", FormMethod.Post))
+                {
+                    int i = 0;
+                    <table id="punchlisttbl" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+                        <thead>
+                            <tr style="background-color: #627588;color: #fff;">
+                                <th><input type="checkbox" id="punchheadChk" name="punchheadChk" style="margin-top:5px;"></th>
+                                <th>Punch Date</th>
+                                <th>Domain Name</th>
+                                <th>Punch Type</th>
+                                <th>Punch Time</th>
+                                <th>Machine Time</th>
+                                <th>Differance</th>
+                                <th>Reason</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (PunchModel punch in ViewBag.PunchList)
+                            {
+                                <tr>
+                                    <td align="center"><input type="checkbox" value="@punch.PunchId" name="punchbodyChk[]" id="punchbodyChk" + @i></td>
+                                    <td>@punch.PunchDate.ToString("dd-MMM-yy")</td>
+                                    <td>@punch.DomainName</td>
+                                    <td>@punch.Type</td>
+                                    <td>@punch.PunchTime</td>
+                                    <td>@punch.SystemTime</td>
+                                    <td>@TimeSpan.FromMinutes(punch.DiffInMinute)</td>
+                                    <td>@punch.Reason</td>
+                                    <td>
+                                        <a href="javascript:void(0)" id="punch_@punch.PunchId" class="btn btn-success btn-sm approved-prompt" title="Approved"><i class="fa fa-check-square"></i> Approve</a> &nbsp; |&nbsp;
+                                        <a href="javascript:void(0)" id="punch_@punch.PunchId" class="btn btn-sm reject-prompt" style="background-color:#ff8080; color:white;" title="Reject"><i class="fa fa-window-close"></i> Reject</a>
+                                    </td>
+                                </tr>
+                                i++;
+                            }
+                        </tbody>
+                    </table>
+                    <div class="card-body" id="punch_button" style="display:none;">
+                        <div class="row">
+                            <div class="col-lg-2">
+                                <button type="submit" class="btn btn-block btn-success btn-approve"><i class="fa fa-check-square"></i>  Approve</button>
+                            </div>
+                            <div class="col-lg-2">
+                                <button type="submit" class="btn btn-block btn-reject" style="background-color:#ff8080;color:white;" formaction="@Url.Action("PunchReject","Leave")"><i class="fa fa-window-close"></i>  Reject</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>  
+        }
+
+        @if (LoginDetails.RoleId == 1)
+        {
+            <table id="leavelist" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+                <thead>
+                    <tr style="background-color: #627588;color: #fff;">
+                        <th>Leave Date</th>
+                        <th>Leave Type</th>
+                        <th>Leave Sub Type</th>
+                        <th>Remark</th>
+                        <th>Status</th>
+                        <th>Approved By</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.LeaveDate.ToString("dd-MMM-yy")</td>
+                            <td>@item.LeaveType</td>
+                            <td>@item.LeaveSubType</td>
+                            <td>@item.Remark</td>
+                            <td>@item.status</td>
+                            <td>@((item.LeaveType == "Personal Short Leave" || item.LeaveType == "Three Late Coming") ?"Auto Approved":item.ApprovedBy)</td>
+                            @if (item.status == "Pending")
+                            {
+                                <td><a href="javascript:void(0)" id="@item.Id" class="btn btn-sm delete-prompt" style="background-color:#ff8080; color:white;" title="Cancel Leave"><i class="fa fa-window-close"></i> Cancel</a></td>
+                            }
+                            else if (item.status == "Approved" && !(item.LeaveType == "Personal Short Leave" || item.LeaveType == "Three Late Coming"))
+                            {
+                                <td><a href="javascript:void(0)" id="@item.Id" class="btn btn-sm cancel-prompt" style="background-color:#ff8080; color:white;" title="Cancel Leave"><i class="fa fa-window-close"></i> Cancel</a></td>
+                            }
+                            else
+                            {
+                                <td></td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+</div>
+<!-- Bootstrap modal popup -->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header alert alert-danger">
+                <h4 class="modal-title" id="myModalLabel">Information</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>   
+            </div>
+            <div class="modal-body">
+                <p class="success-message">Are you sure you wish to cancel this Leave? </p>
+                <div class="card-body cancel-comment" style="padding:2px;display:none">
+                    <label>Comment:</label>
+                    <textarea id="comment" name="comment" class="form-control"></textarea>
+                </div>
+                <input type="hidden" id="actionAandR"/>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success delete-confirm">Ok</button>
+                <button class="btn btn-default" id="modalcancel" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="BulkActionModel" tabindex="-1" role="dialog" aria-labelledby="BulkActionModelLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header alert alert-danger">
+                <h4 class="modal-title" id="BulkActionModelLabel">Information</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="success-message"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success bulk-confirm">OK</button>
+                <button class="btn btn-default" id="modalcancel" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End of the boostrap modal popup -->

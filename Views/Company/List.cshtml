@@ -1,0 +1,41 @@
+﻿@using CAMS.Models;
+@model IEnumerable<Company>
+@{
+    ViewBag.Title = "Company List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="margin:10px;">
+    <h4 style="display:inline;">Manage Vendors Company</h4>
+    <a href="@Url.Action("Add", "Company")" class="btn btn-info" style="float:right;">
+        <i class="fa fa-plus icon-white"></i>
+        <span>
+            <strong>New Company</strong>
+        </span>
+    </a>
+</div>
+<hr />
+<div style="margin:10px;">
+    <table id="tblContactor" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+        <thead>
+            <tr style="background-color: #627588;color: #fff;">
+                <th>Company Name</th>
+                <th>Location</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.CompName</td>
+                    <td>@item.Location</td>
+                    <td align="center">
+                        <a href="@Url.Action("Edit","Company", new { id = item.Id } )" title="Edit"><i class="fa fa-pencil-square-o" style="font-size:18px; color:chocolate;"></i></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+

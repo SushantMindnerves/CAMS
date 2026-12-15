@@ -1,0 +1,111 @@
+﻿
+@{
+    ViewBag.Title = "Add Punch";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link href="~/Content/timepicker.css" rel="stylesheet" />
+<script src="~/Scripts/timepicker.js"></script>
+<div style="margin:10px;">
+    <h4 style="display:inline;">Manual Attendance Request</h4>
+
+    <a href="@Url.Action("list", "Punch")" class="btn btn-info" style="float:right;">
+        <i class="fa fa-arrow-circle-o-left fa-1x icon-white" style="font-size: 25px;"></i>
+    </a>
+    <hr />
+</div>
+
+
+<div class="row" style="margin:10px;">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+            @using (Html.BeginForm("Save", "Punch"))
+            {
+                    @Html.AntiForgeryToken()
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>Punch Date</label>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                @Html.TextBox("PunchDate", DateTime.Now.Date.ToString("dd-MMM-yyyy"), new { @class = "form-control PunchDatepicker", @id = "PunchDate", @placeholder = "Select a Punch Date", @readonly = "true" })
+                                <label class="input-group-addon" for="PunchDate">
+                                    <span class="fa fa-calendar"></span>
+                                </label>
+                            </div>
+                            <label class="control-label" style="color:red;"></label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>In Time</label>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="checkbox" id="Incheck" name="Incheck" value="In"> <label for="Incheck"> In</label>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                @Html.TextBox("InTime", string.Empty, new { @class = "form-control", @id = "InTime", @placeholder = "Select a In Time", @autocomplete = "off", @disabled = "disabled" })
+                                <label class="input-group-addon" for="InTime">
+                                    <span class="fa fa-clock-o"></span>
+                                </label>
+                            </div>
+                            <label class="control-label" style="color:red;"></label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>Out Time</label>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="checkbox" id="Outcheck" name="Outcheck" value="In"> <label for="Outcheck"> Out</label>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                @Html.TextBox("OutTime", string.Empty, new { @class = "form-control", @id = "OutTime", @placeholder = "Select a Out Time", @autocomplete = "off", @disabled = "disabled" })
+                                <label class="input-group-addon" for="OutTime">
+                                    <span class="fa fa-clock-o"></span>
+                                </label>
+                            </div>
+                            <label class="control-label" style="color:red;"></label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>Reason</label>
+                        </div>
+                        <div class="col-md-8">
+                            @Html.TextArea("Reason", string.Empty, new { @class = "form-control", @id = "reason", @placeholder = "Reason" })
+                            <label class="control-label" style="color:red;"></label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                        </div>
+                        <div class="col-md-8">
+                            <label style="color:red;">@TempData["PunchStatus"]</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" id="btnSubmit" class="btn btn-info">Submit</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .error {
+      color: red;
+   }
+</style>
+<script>
+    $(document).ready(function () {
+        $('#InTime').timepicker();
+        $('#OutTime').timepicker();
+    });
+</script>

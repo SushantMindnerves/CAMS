@@ -1,0 +1,175 @@
+﻿
+@{
+    ViewBag.Title = "TeamReport";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using System.Data;
+@model System.Data.DataTable
+<div style="margin:10px;">
+    <h4 style="display:inline;">Team Report</h4>
+    @*<p style="display: inline;padding: 5px;">Check team wise reports.</p>*@
+    <hr />
+</div>
+<div style="margin:10px;">
+    <div class="card container-fluid">
+        <div class="card-body">
+            @using (@Html.BeginForm("TeamReport", "Report", FormMethod.Post))
+            {
+                <div class="row">
+                    <div class="col-lg-4 col-md-4">
+                        <label class="form-control" style="border:none;"> Select Team: </label>
+                        <div class="form-group">
+                            @Html.DropDownList("Team", (IEnumerable<SelectListItem>)ViewBag.TeamList, new { @required = "required", @class = "form-control", @id = "Team" })
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-4">
+                        <label class="form-control" style="border:none;"> Select Date: </label>
+                        <div class="form-group">
+                            <div class="input-group">
+                                @Html.TextBox("month", DateTime.Now.ToString("MMM-YYYY"), new { @class = "form-control datepicker", id = "month", @readonly = "readonly" })
+                                <label class="input-group-addon" for="month"><span class="fa fa-calendar"></span></label>
+                            </div>
+                        </div>
+                    </div>
+                    <br />
+                    <div class="col-lg-2">
+                        <button type="Submit" class="btn btn-block btn-info btn-margin"><i class="fa fa-eye"></i>  View </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.Rows.Count > 0)
+{
+    <div style="margin:10px;">
+        <div class="card">
+            <div class="card-header"><span id="Team_name"></span> Attendances
+            @*<a href="@Url.Action("TeamExport","Report")" style="float:right"><i class="fa fa-file-excel-o"></i></a>*@
+            </div>
+            <div class="card-body">
+                <table id="TeamReport" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+                    <thead>
+                        <tr style="background-color: #627588;color: #fff;">
+                            @foreach (DataColumn col in Model.Columns)
+                            {
+                                <th style="text-align:center">@col.Caption</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow row in Model.Rows)
+                        {
+                            int i = 0;
+                            <tr>
+                                @foreach (var cell in row.ItemArray)
+                                {
+
+                                    if (i == 0)
+                                    {
+                                        <td>@Convert.ToDateTime(cell).ToString("dd-MMM-yy")</td>
+                                    }
+                                    else
+                                    {
+                                        if (Convert.ToString(cell) == "")
+                                        {
+                                            <td align="center">AB</td>
+                                        }
+                                        else
+                                        {
+                                            <td align="center">@Convert.ToString(cell)</td>
+                                        }
+                                    }
+                                    i++;
+                                }
+                            </tr>
+                        }
+                        @if (Model.Columns.Count > 0)
+                        {
+                            <tr>
+                                <td colspan="2" align="center">Total Present</td>
+                                <td style="display: none"></td>
+                                @for (int i = 1; i < Model.Columns.Count; i++)
+                                {
+                                    float halfday = Model.Select("["+ Model.Columns[i]+ "]='HD'").Length;
+                                    float present = Model.Select("["+Model.Columns[i] + "]='PR'").Length + (halfday / Convert.ToInt32(2));
+                                    <td align="center">@present</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td colspan="2" align="center">Flexi Leaves + Comp-Off + Holiday </td>
+                                <td style="display: none"></td>
+                                @for (int i = 1; i < Model.Columns.Count; i++)
+                                {
+                                    int day = Model.Select("["+Model.Columns[i].Caption + "]='FL' OR [" + Model.Columns[i].Caption + "]='COL' OR [" + Model.Columns[i].Caption + "]='PH'").Length;
+                                    <td align="center">@day</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td colspan="2" align="center">Total Leaves</td>
+                                <td style="display: none"></td>
+                                @for (int i = 1; i < Model.Columns.Count; i++)
+                                {
+                                    <td align="center">@Model.Select("["+Model.Columns[i].Caption + "]='PL'").Length</td>
+                                }
+                            </tr>
+                            <tr>
+                                <td colspan="2" align="center">Round Off</td>
+                                <td style="display: none"></td>
+                                @for (int i = 2; i < Model.Columns.Count; i++)
+                                {
+                                    var days = Convert.ToInt32(ViewBag.DaysinMonth) - Model.Select("[" + Model.Columns[i].Caption + "]='WO'").Length;
+                                    if (days > 24)
+                                    {
+                                        <td align="center"> -1 </td>
+                                    }
+                                    if (days < 24)
+                                    {
+                                        <td align="center"> 1 </td>
+                                    }
+                                    if(days == 24)
+                                    {
+                                        <td align="center">0</td>
+                                    }
+                                }
+                            </tr>
+                            <tr>
+                                <td colspan="2" align="center"><b>Total Billable Days</b></td>
+                                <td style="display: none"></td>
+                                @for (int i = 2; i < Model.Columns.Count; i++)
+                                {
+                                    float halfday = Model.Select("[" + Model.Columns[i] + "]='HD'").Length;
+                                    float present = Model.Select("[" + Model.Columns[i] + "]='PR'").Length + (halfday / Convert.ToInt32(2));
+                                    int day = Model.Select("[" + Model.Columns[i].Caption + "]='FL' OR [" + Model.Columns[i].Caption + "]='COL' OR [" + Model.Columns[i].Caption + "]='PH'").Length;
+                                    <td align="center"><b>@(present + day)</b></td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div style="margin:10px;">
+        <div class="card">
+            <div class="card-body">
+                <span style="color:red;">No data available!!</span>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .ui-datepicker-calendar {
+        display: none;
+    }
+    .btn-margin{
+        margin-top:42px;
+    }
+</style>
+

@@ -1,0 +1,174 @@
+﻿
+@{
+    ViewBag.Title = "DashBoard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using CAMS.Models;
+@using System.Data;
+@model System.Data.DataTable
+@{LoginModel LoginDetails = (LoginModel)HttpContext.Current.Session["__userDetails"]; }
+
+@if (!LoginDetails.Role.Contains("5"))
+{
+    <div style="margin:10px;">
+        <div class="card">
+            <div class="card-header card-arrow" data-toggle="collapse" data-target="#PendingTask" aria-expanded="true" aria-controls="PendingTask">
+                Pending Task
+            </div>
+            <div id="PendingTask" class="collapsed show">
+                <div class="card-body">
+                    @if (LoginDetails.Role.Contains("3") || LoginDetails.Role.Contains("4"))
+                    {
+                        if (ViewBag.verifyReport == null)
+                        {
+                            using(Html.BeginForm("CompanyReport", "Report", FormMethod.Post))
+                            {
+                                <input type="hidden" name="CompanyId" value="0" />
+                                <input type="hidden" name="month" value="@DateTime.Now.AddMonths(-1).ToString("MMM yyyy")" />
+                                <p>Timesheet review Pending for @DateTime.Now.AddMonths(-1).ToString("MMM-yyyy") please reviewed (
+                                <button type="submit" style="border:none;background:none;color:blue;" >see more..</button>)</p>
+                            }
+                        }
+                    }
+                    @foreach (var item in ViewBag.PendingTask)
+                    {
+                        <ul>
+                            @if (item["status"] == "Pending")
+                            {
+                                <li>Leave approval Pending for @item[1]</li>
+                            }
+                            else if (item["status"] == "punch")
+                            {
+                                <li>Manual Attendance Pending for @item[1]</li>
+                            }
+                            else
+                            {
+                                <li>Leave Cancellation Pending for @item[1]</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@if (LoginDetails.Role.Contains("5") || LoginDetails.Role.Contains("2"))
+{
+<div style="margin:10px;">
+    <div class="card">
+        <div class="card-header card-arrow" data-toggle="collapse" data-target="#Updates" aria-expanded="true" aria-controls="Updates">
+            Update for You
+        </div>
+        <div id="Updates" class="collapsed show">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        @foreach (var item in ViewBag.NotPunch)
+                        {
+                            <ul>
+                                <li>@item[1] - not Punched yet</li>
+                            </ul>
+                        }
+                        @foreach (var item in ViewBag.Updates)
+                        {
+                            if ((item["StartTime"].ToString() == "" || item["StartTime"] == null))
+                            {
+                                <ul>
+                                    <li>@item[1] - on leave</li>
+                                </ul>
+                            }
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        @foreach (var item in ViewBag.Updates)
+                        {
+                            if (!(item["StartTime"].ToString() == "" || item["StartTime"] == null))
+                            {
+                                <ul>
+                                    <li>@item[1] - punch on @item["StartTime"]</li>
+                                </ul>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+}
+<div style="margin:10px;">
+    <div class="card">
+        <div class="card-header">Attendance Summary (Month Wise)</div>
+        <div class="card-body">
+            @{ 
+                var grouped = from table in Model.AsEnumerable()
+                              group table by new { MonthCol = table["Month"] } into groupby
+                              select new
+                              {
+                                  Value = groupby.Key,
+                                  ColumnValues = groupby
+                              };
+                int row=0;
+                foreach (var key in grouped)
+                {
+                    <div class="card" style="margin-top:5px;">
+                        <div class="card-header card-arrow" data-toggle="collapse" data-target="#@key.Value.MonthCol" aria-expanded="true" aria-controls="@key.Value.MonthCol">
+                            @key.Value.MonthCol
+                        </div>
+                        <div id="@key.Value.MonthCol" class="@((row==0)?"collapsed":"collapse") show">
+                            <div class="card-body">
+                                <table class="display YearDash" id="AdminYearDash" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+                                    <thead>
+                                        <tr style="background-color: #627588;color: #fff;">
+                                            <th>Domain</th>
+                                            <th>Working Days</th>
+                                            <th>Holidays</th>
+                                            <th>Present Days</th>
+                                            <th>Flexi Leave + Comp-Off</th>
+                                            <th>Leaves</th>
+                                            <th>Round-Off</th>
+                                            <th>Billing Days</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @foreach (var colval in key.ColumnValues)
+                                        {
+                                            int i = 0;
+                                            <tr>
+                                                @foreach (var cell in colval.ItemArray)
+                                                {
+                                                    if (i < 2)
+                                                    {
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>@Convert.ToString(cell)</td>
+                                                    }
+                                                    i++;
+                                                }
+                                                <td align="center">@*<a href="@Url.Action("attendancelist", "Dashboard", new { date = colval[0].ToString(), domain = colval[1].ToString(), DomainName = colval[2].ToString() })" class="btn btn-sm btn-info"><i class="fa fa-eye"></i> View Details</a>*@
+                                                @using (Html.BeginForm("attendancelist", "Dashboard", FormMethod.Post))
+                                                {
+                                                    <input type="hidden" name="date" value="@colval[0].ToString()" />
+                                                    <input type="hidden" name="domain" value="@colval[1].ToString()" />
+                                                    <input type="hidden" name="DomainName" value="@colval[2].ToString()" />
+                                                    <button type="submit" class="btn btn-sm btn-info"><i class="fa fa-eye"></i> View Details </button>
+                                                    @*<a href="@Url.Action("attendancelist", "Dashboard", new { date = row[0].ToString() })" class="btn btn-sm btn-info"><i class="fa fa-eye"></i> View Details </a></td>*@
+                                                }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    row++;
+                }
+             }
+        </div>
+    </div>
+</div>

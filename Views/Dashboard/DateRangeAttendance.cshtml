@@ -1,0 +1,68 @@
+﻿@model IEnumerable<CAMS.Models.Attendance>
+
+<table id="Attendancelist" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+    <thead>
+        <tr style="background-color: #627588;color: #fff;">
+            <th>Date</th>
+            <th>Day</th>
+            <th>Std In Time</th>
+            <th>Std Out Time</th>
+            <th>Entry Time</th>
+            <th>Exit Time</th>
+            <th>First Half</th>
+            <th>Second Half</th>
+            <th>Status</th>
+            <th>Late By</th>
+            <th>Early By</th>
+            <th>Working hour</th>
+            <th>Extra Hours</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr style="color:@((item.Status=="PH" || item.Status=="WO") ? "midnightblue" : "") @((item.Status=="PL" || item.Status=="HD") ? "green" : "")">
+                <td>@item.ADate.ToString("dd-MMM-yy")</td>
+                <td>@item.ADate.ToString("ddd")</td>
+                <td>@item.StdInTime</td>
+                <td>@item.StdOutTime</td>
+                <td>@item.EntryTime</td>
+                <td>@item.ExitTime</td>
+                <td>@item.FirstHalf</td>
+                <td>@item.SecondHalf</td>
+                <td>@item.Status</td>
+                <td>@item.LateBy</td>
+                <td>@item.EarlyBy</td>
+                @{ string work;
+                    if (!(item.Workinghour == null || item.Workinghour == ""))
+                    {
+                        work = (string)TimeSpan.FromMinutes(Convert.ToInt32(item.Workinghour)).ToString("c");
+                    }
+                    else
+                    {
+                        work = item.Workinghour;
+                    }
+                }
+                <td>@work</td>
+                <td></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<script>
+    $(document).ready(function () {
+        $("#Attendancelist").DataTable({
+            autoWidth: false,
+            columnDefs: [{ targets: [0], width: "10%" }, { targets: [1], width: "7%" }, { targets: [2], width: "10%" }, { targets: [3], width: "10%" },
+            { targets: [4], width: "7%" }, { targets: [5], width: "7%" }, { targets: [6], width: "7%" }, { targets: [7], width: "7%" }, { targets: [8], width: "7%" },
+            { targets: [9], width: "7%" }, { targets: [10], width: "7%" }, { targets: [11], width: "7%" }, { targets: [12], width: "7%" }, ],
+            //scrollX: true,
+            bFilter: false,
+            bLengthChange: false,
+            bInfo: false,
+            paging: false,
+            order: [[0, "desc"]]
+        });
+    });
+</script>

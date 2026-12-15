@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+This file is used by the publish/package process of your Web project. You can customize the behavior of this process
+by editing this MSBuild file. In order to learn more about this please visit https://go.microsoft.com/fwlink/?LinkID=208121. 
+-->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>D:\SushantMindnerves\PublishFolder\CAMS</_PublishTargetUrl>
+    <History>True|2026-12-11T11:11:31.1440271Z||;True|2026-12-11T15:43:25.3817770+05:30||;True|2026-12-11T15:40:28.4132588+05:30||;True|2023-07-13T15:44:15.5587333+05:30||;True|2023-07-13T15:43:35.9107670+05:30||;True|2023-07-12T11:38:45.0057297+05:30||;True|2023-07-12T11:37:13.3532376+05:30||;True|2023-05-11T10:00:12.8107814+05:30||;True|2023-05-10T14:06:16.0129695+05:30||;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+  <ItemGroup>
+    <File Include="bin/App_global.asax.compiled">
+      <publishTime>12/11/2026 16:41:30</publishTime>
+    </File>
+    <File Include="bin/App_global.asax.dll">
+      <publishTime>12/11/2026 16:41:30</publishTime>
+    </File>
+    <File Include="bin/CAMS.dll">
+      <publishTime>12/11/2026 16:41:25</publishTime>
+    </File>
+    <File Include="bin/CAMS.pdb">
+      <publishTime>12/11/2026 16:41:25</publishTime>
+    </File>
+    <File Include="bin/Elmah.dll">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="bin/Elmah.Mvc.dll">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="bin/itextsharp.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/itextsharp.xmlworker.dll">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="bin/Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/Microsoft.Web.Infrastructure.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/Newtonsoft.Json.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/csc.exe">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/Microsoft.Build.Tasks.CodeAnalysis.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/Microsoft.CodeAnalysis.CSharp.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/Microsoft.CodeAnalysis.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/Microsoft.CodeAnalysis.VisualBasic.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/Microsoft.CSharp.Core.targets">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/Microsoft.VisualBasic.Core.targets">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/System.Collections.Immutable.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/System.Reflection.Metadata.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/vbc.exe">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/VBCSCompiler.exe">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/roslyn/VBCSCompiler.exe.config">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/System.Net.Http.Formatting.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/System.Web.Helpers.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/System.Web.Mvc.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/System.Web.Razor.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/System.Web.Webpages.Deployment.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/System.Web.Webpages.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="bin/System.Web.Webpages.Razor.dll">
+      <publishTime>03/03/2023 11:41:46</publishTime>
+    </File>
+    <File Include="Content/bootstrap.min.css">
+      <publishTime>03/03/2023 11:41:40</publishTime>
+    </File>
+    <File Include="Content/customstyle.css">
+      <publishTime>03/03/2023 11:41:40</publishTime>
+    </File>
+    <File Include="Content/font-awesome.css">
+      <publishTime>03/03/2023 11:41:40</publishTime>
+    </File>
+    <File Include="Content/font-awesome.min.css">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-bg_flat_0_888888_40x100.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-bg_flat_0_aaaaaa_40x100.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-bg_flat_75_ffffff_40x100.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-bg_glass_25_e1f0f5_1x400.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-bg_glass_55_444444_1x400.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-bg_glass_65_ffffff_1x400.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-bg_glass_75_dadada_1x400.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-bg_highlight-soft_75_cccccc_1x100.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-bg_inset-soft_95_fef1ec_1x100.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-icons_222222_256x240.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-icons_309bbf_256x240.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-icons_454545_256x240.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-icons_bf3030_256x240.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/images/ui-icons_ffffff_256x240.png">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/jquery-ui.css">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/logcss/Login.css">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/responsive.dataTables.css">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/Site.css">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="Content/timepicker.css">
+      <publishTime>03/03/2023 11:41:42</publishTime>
+    </File>
+    <File Include="fonts/fontawesome-webfont.eot">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="fonts/fontawesome-webfont.svg">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="fonts/fontawesome-webfont.ttf">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="fonts/fontawesome-webfont.woff">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="fonts/fontawesome-webfont.woff2">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="fonts/FontAwesome.otf">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="images/ass.png">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="images/atoz.png">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="images/favicon.ico">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="images/suzlon-logo.png">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="images/windfarm.jpg">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="packages.config">
+      <publishTime>03/03/2023 11:41:40</publishTime>
+    </File>
+    <File Include="PrecompiledApp.config">
+      <publishTime>12/11/2026 16:41:25</publishTime>
+    </File>
+    <File Include="Scripts/analogclock.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/bootstrap.min.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/cams.js">
+      <publishTime>01/12/2026 17:05:49</publishTime>
+    </File>
+    <File Include="Scripts/dataTables.responsive.min.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/jquery-ui.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/jquery.analogClock.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/jquery.dataTables.min.css">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/jquery.dataTables.min.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/jquery.min.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/jquery.validate.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/jquery.validate.unobtrusive.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/modernizr-2.6.2.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/popper.min.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Scripts/timepicker.js">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="template/LeaveRequest.html">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="template/LeaveStatus.html">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="template/selfApproved.html">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="template/TimesheetApprove.html">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Company/Add.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Company/List.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Contractor/Add.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Contractor/List.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Dashboard/AdminList.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Dashboard/attendancelist.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Dashboard/DateRangeAttendance.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Dashboard/Index.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Error/Error.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Error/notfound.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Error/SessionExpire.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Leave/Add.cshtml">
+      <publishTime>06/30/2022 16:59:12</publishTime>
+    </File>
+    <File Include="Views/Leave/list.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Login/AccessDenied.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Login/Index.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Manager/Add.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Manager/List.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Punch/Add.cshtml">
+      <publishTime>10/30/2023 10:32:15</publishTime>
+    </File>
+    <File Include="Views/Punch/List.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Report/CompanyReport.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Report/TeamReport.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Shared/_ErrorLayout.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/Shared/_Layout.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/web.config">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Views/_ViewStart.cshtml">
+      <publishTime>03/03/2023 11:41:44</publishTime>
+    </File>
+    <File Include="Web.config">
+      <publishTime>12/11/2026 16:41:25</publishTime>
+    </File>
+  </ItemGroup>
+</Project>

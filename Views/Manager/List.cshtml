@@ -1,0 +1,67 @@
+﻿@using CAMS.Models;
+@model IEnumerable<Manager>
+@{
+    ViewBag.Title = "Manager List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="margin:10px;">
+    <h4 style="display:inline;">Manage Managers</h4>
+    <a href="@Url.Action("Add", "Manager")" class="btn btn-info" style="float:right;">
+        <i class="fa fa-plus icon-white"></i>
+        <span>
+            <strong>New Manager</strong>
+        </span>
+    </a>
+</div>
+<hr />
+<div style="margin:10px;">
+    <table id="tblManager" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+        <thead>
+            <tr style="background-color: #627588;color: #fff;">
+                <th>Domain</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Domain</td>
+                    <td>@item.Name</td>
+                    <td>@item.Email</td>
+                    <td align="center"><a href="javascript:void(0)" class="active-prompt" onclick="changeManagerStatus(@item.id, '@(item.DeletedStatus==true?"In-Active":"Active")')" title="@(item.DeletedStatus==true?"In-Active":"Active")"><i class="@(item.DeletedStatus==true?"fa fa-window-close-o":"fa fa-check-square-o")" style="font-size:18px; color:@(item.DeletedStatus==true?"red":"forestgreen");"></i></a></td>
+                    <td align="center">
+                        <a href="@Url.Action("Edit","Manager", new { id = item.id } )" title="Edit"><i class="fa fa-pencil-square-o" style="font-size:18px; color:chocolate;"></i></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Bootstrap modal popup -->
+<div class="modal fade" id="ManagerModal" tabindex="-1" role="dialog" aria-labelledby="ManagerModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header alert alert-danger">
+                <h4 class="modal-title" id="ManagerModalLabel">Information</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="success-message">Are you sure to In-active Manager?</p>
+                <input type="hidden" id="hiddenId" />
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success manager-status">OK</button>
+                <button class="btn btn-default cancel-status" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End of the boostrap modal popup -->

@@ -1,0 +1,217 @@
+﻿
+@{
+    ViewBag.Title = "DashBoard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@using System.Data;
+@model System.Data.DataTable
+
+    <div style="margin:10px;">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <span style="color:green;font-weight:normal;">
+                            You reported at
+                            @{ 
+                                if (ViewBag.TodayStart == "")
+                                {
+                                    <span style="color:red;"> Not Captured </span>
+                                }
+                                else
+                                {
+                                    <span>@Convert.ToDateTime(ViewBag.TodayStart).ToString("HH:mm:ss")</span>
+                                }
+                            }Today <br />
+                            @{
+                                if (ViewBag.LastExitTime != "")
+                                {
+                                    <span>Yesterday you left at @Convert.ToDateTime(ViewBag.LastExitTime).ToString("HH:mm:ss") </span>
+                                }
+                            }
+                        </span>
+                    </div>
+                    <div class="col-lg-6">
+                        <button id="EndWork" class="btn btn-danger btn-block btn-xl">
+                            <i class="fa fa-clock-o"></i> End Working Hour
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin:10px;">
+        <div class="card">
+            <div class="card-header card-arrow" data-toggle="collapse" data-target="#SummaryMonthWise" aria-expanded="true" aria-controls="SummaryMonthWise">
+                Attendance Summary (Month wise)
+            </div>
+            <div id="SummaryMonthWise" class="collapsed show">
+                <div class="card-body">
+                    <table id="Report" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+                        <thead>
+                            <tr style="background-color: #627588;color: #fff;" align="center">
+                                <th>Month</th>
+                                <th>Working Days</th>
+                                <th>Holidays</th>
+                                <th>Present Days</th>
+                                <th>Flexi Leave + Comp-Off</th>
+                                <th>Leaves</th>
+                                <th>Round-Off</th>
+                                <th>Billing Days</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow row in Model.Rows)
+                            {
+                                <tr>
+                                    @foreach (var cell in row.ItemArray)
+                                    {
+                                        <td align="center">@Convert.ToString(cell)</td>
+                                    }
+                                    <td align="center">
+                                    @using (Html.BeginForm("attendancelist", "Dashboard", FormMethod.Post))
+                                    {
+                                        <input type="hidden" name="date" value="@row[0].ToString()" />
+                                        <button type="submit" class="btn btn-sm btn-info"><i class="fa fa-eye"></i> View Details </button>
+                                        @*<a href="@Url.Action("attendancelist", "Dashboard", new { date = row[0].ToString() })" class="btn btn-sm btn-info"><i class="fa fa-eye"></i> View Details </a></td>*@
+                                    }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin:10px;">
+        <div class="card">
+            <div class="card-header card-arrow" data-toggle="collapse" data-target="#SummaryDateWise" aria-expanded="true" aria-controls="SummaryDateWise">
+                Attendance Summary (Day Wise)
+            </div>
+            <div id="SummaryDateWise" class="collapsed show">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-2">
+                            <input type="radio" id="sevenDays" name="filter" value="sevenDays" checked><label for="sevenDays"> Last 7 Days</label>
+                        </div>
+                        <div class="col-lg-2">
+                            <input type="radio" id="filterDates" name="filter" value="DateRange"><label for="filterDates"> Date Wise</label>
+                        </div>
+                        <div class="col-lg-3 dateRange">
+                            <div class="input-group">
+                                @Html.TextBox("StartDate", DateTime.Now.ToString("dd-MMM-yyyy"), new { @class = "form-control", placeholder = "Select Start Date", id = "startdate", @readonly = "true" })
+                                <label class="input-group-addon" for="startdate">
+                                    <span class="fa fa-calendar"></span>
+                                </label>
+                            </div>
+                            <label class="form-label" style="color:red;" id="startDatelbl"></label>
+                        </div>
+                        <div class="col-lg-3 dateRange">
+                            <div class="input-group">
+                                @Html.TextBox("EndDate", DateTime.Now.ToString("dd-MMM-yyyy"), new { @class = "form-control", placeholder = "Select End Date", id = "enddate", @readonly="true" })
+                                <label class="input-group-addon" for="enddate">
+                                    <span class="fa fa-calendar"></span>
+                                </label>
+                            </div>
+                            <label class="form-label" style="color:red;" id="endDatelbl"></label>
+                        </div>
+                        <div class="col-lg-2 dateRange">
+                            <button id="search" class="btn btn-block btn-info" data-request-url="@Url.Action("DateRangeAttendance", "Dashboard")">Search</button>
+                        </div>
+                    </div>
+                    <div class="row" id="sevendaysdiv" style="padding-top:10px;">
+                        <div class="col-lg-12">
+                            <table id="SevenDaysAttendance" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+                                <thead>
+                                    <tr style="background-color: #627588;color: #fff;">
+                                        <th>Date</th>
+                                        <th>Day</th>
+                                        <th>Std In Time</th>
+                                        <th>Std Out Time</th>
+                                        <th>Entry Time</th>
+                                        <th>Exit Time</th>
+                                        <th>First Half</th>
+                                        <th>Second Half</th>
+                                        <th>Status</th>
+                                        <th>Late By</th>
+                                        <th>Early By</th>
+                                        <th>Working hour</th>
+                                        <th>Extra Hours</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in ViewBag.LastSevenDaysAttendance)
+                                    {
+                                        <tr style="color:@((item.Status=="PH" || item.Status=="WO") ? "darkblue" : "") @((item.Status=="PL" || item.Status=="HD") ? "green" : "")">
+                                            <td>@item.ADate.ToString("dd-MMM-yy")</td>
+                                            <td>@item.ADate.ToString("ddd")</td>
+                                            <td>@item.StdInTime</td>
+                                            <td>@item.StdOutTime</td>
+                                            <td>@item.EntryTime</td>
+                                            <td>@item.ExitTime</td>
+                                            <td>@item.FirstHalf</td>
+                                            <td>@item.SecondHalf</td>
+                                            <td>@item.Status</td>
+                                            <td>@item.LateBy</td>
+                                            <td>@item.EarlyBy</td>
+                                            @{ string work;
+                                                if (!(item.Workinghour == null || item.Workinghour == ""))
+                                                {
+                                                    work = (string)TimeSpan.FromMinutes(Convert.ToInt32(item.Workinghour)).ToString("c");
+                                                }
+                                                else
+                                                {
+                                                    work = item.Workinghour;
+                                                }
+                                            }
+                                            <td>@work</td>
+                                            <td></td>
+                                        </tr>
+                                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="DateRangeDiv"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap modal popup -->
+    <div class="modal fade" id="workModal" tabindex="-1" role="dialog" aria-labelledby="workModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header alert alert-danger">
+                    <h4 class="modal-title" id="workModalLabel">Information</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="success-message">Are you sure you wish to close your working hour? </p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-success accept-prompt" data-request-url="@Url.Action("StopWorkingHour", "Dashboard")">OK</button>
+                    <button class="btn btn-default cancel-stop" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End of the boostrap modal popup -->    
+
+<style>
+    .border-red {
+        border: 1px solid Red;
+    }
+
+    .border-green {
+        border: 1px solid green;
+    }
+</style>
+

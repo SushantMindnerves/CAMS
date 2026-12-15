@@ -1,0 +1,163 @@
+﻿@model CAMS.Models.Leave
+@{
+    ViewBag.Title = "Add Leave";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@{
+    List<SelectListItem> listSubItems = new List<SelectListItem>();
+    listSubItems.Add(new SelectListItem
+    {
+        Text = "First Half",
+        Value = "First Half"
+    });
+    listSubItems.Add(new SelectListItem
+    {
+        Text = "Second Half",
+        Value = "Second Half"
+    });
+}
+
+<div style="margin:10px;">
+    <h4 style="display:inline;">Leave Request</h4>
+    @*<p style="display: inline;padding: 5px;">Apply for new Leave</p>*@
+
+    <a href="@Url.Action("list", "Leave")" class="btn btn-info" style="float:right;">
+        <i class="fa fa-arrow-circle-o-left fa-1x icon-white" style="font-size: 25px;"></i>
+    </a>
+</div>
+<hr />
+<div style="margin:10px">
+    <div class="card">
+        <div class="card-body">
+            @{Html.EnableClientValidation();}
+            @{Html.EnableUnobtrusiveJavaScript();}
+            @using (Html.BeginForm("Add", "Leave",FormMethod.Post))
+            {
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                <div class="row">
+                    <div class="col-md-4">
+                        @Html.LabelFor(model => model.Dates.LeaveFrom, htmlAttributes: new { @class = "control-label col-md-10" })
+                        <div class="col-md-12">
+                            <div class="input-group">
+                                @Html.TextBoxFor(model => model.Dates.LeaveFrom, DateTime.Now.Date.ToString("dd-MMM-yyyy"), new { @class = "form-control adddatepicker", @id = "LeaveFrom", @placeholder = "Select a Leave start", @readonly="true" })
+                                <label class="input-group-addon" for="LeaveFrom">
+                                    <span class="fa fa-calendar"></span>
+                                </label>
+                            </div>
+                            @Html.ValidationMessageFor(model => model.Dates.LeaveFrom, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        @Html.LabelFor(model => model.Dates.LeaveTo, htmlAttributes: new { @class = "control-label col-md-10" })
+                        <div class="col-md-12">
+                            <div class="input-group">
+                                @Html.TextBoxFor(model => model.Dates.LeaveTo, DateTime.Now.Date.ToString("dd-MMM-yyyy"), new { @id="DateTo", @class = "form-control adddatepicker", @placeholder="Select a Leave end", @readonly = "true" })
+                                <label class="input-group-addon" for="DateTo">
+                                    <span class="fa fa-calendar"></span>
+                                </label>
+                            </div>
+                            @Html.ValidationMessageFor(model => model.Dates.LeaveTo, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="col-md-12">
+                            <input type="submit" value="Process" class="btn btn-block btn-info" style="margin-top:2rem;" />
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @using (Html.BeginForm("Save", "Leave"))
+            {
+                @Html.AntiForgeryToken()
+                if (TempData["Leaves"] != null)
+                {
+                    int i = 0;
+                    <div class="card-body">
+                        <table class="display table table-striped" id="addLeave" cellspacing="0" style="font-size:15px;font-family: arial;">
+                            <thead>
+                                <tr style="background-color: #627588;color: #fff;">
+                                    <th>Leave Date</th>
+                                    <th>Leave Type</th>
+                                    <th>Leave Sub Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.LeaveDetails.ToList())
+                                {
+                                    <tr>
+                                        <td>
+                                            @Html.TextBoxFor(model => model.LeaveDetails[i].LeaveDate, "{0:yyyy-MM-dd}", new { @class = "form-control", @readonly = "readonly", @id = "LeaveDate_" + i })
+                                        </td>
+                                        <td>
+                                            @if (item.LeaveType != null)
+                                            {
+                                                @Html.DropDownListFor(model => model.LeaveDetails[i].LeaveType, (IEnumerable<SelectListItem>)ViewBag.levetypelist, item.LeaveType, new { @class = "form-control leavetype", @disabled = "disabled", @id = "LeaveType_" + i })
+                                            }
+                                            else
+                                            {
+                                                @Html.DropDownListFor(model => model.LeaveDetails[i].LeaveType,(IEnumerable<SelectListItem>)ViewBag.levetypelist, "--Select Leave--", new { @class = "form-control leavetype", @id = "LeaveType_" + i })
+                                                @Html.ValidationMessageFor(model => model.LeaveDetails[i].LeaveType, "", new { @class = "text-danger" })
+                                            }
+
+                                        </td>
+                                        <td>
+                                            @Html.DropDownListFor(model=>model.LeaveDetails[i].LeaveSubType, listSubItems, "-- Select Option --", new { @class = "form-control", @id = "LeaveSubType_" + i, @disabled="disable"})
+                                            @Html.ValidationMessageFor(model => model.LeaveDetails[i].LeaveSubType, "", new { @class = "text-danger" })
+                                        </td>
+                                        @*<td>
+                                            @if (item.LeaveType != null)
+                                            {
+                                                @Html.TextAreaFor(model => model.LeaveDetails[i].Remark, new { @class = "form-control", @disabled= "disabled", @id = "Remark_" + i })
+                                            }
+                                            else
+                                            {
+                                                @Html.TextAreaFor(model => model.LeaveDetails[i].Remark, new { @class = "form-control", @id = "Remark_" + i })
+                                                @Html.ValidationMessageFor(model => model.LeaveDetails[i].Remark, "", new { @class = "text-danger" })
+                                            }
+                                        </td>*@
+                                    </tr>
+                                    i++;
+                                }
+                            </tbody>
+                        </table>
+                        <div class="row" style="padding:10px;">
+                            <label>Remark</label>
+                            <textarea id="Remark" name="Remark" class="form-control"></textarea>
+                        </div>
+                    </div>
+                    <input id="totalrow" type="hidden" value="@i.ToString()" />
+                    <div class="row">
+                        <div class="col-md-12">
+                            <input type="button" id="btnsubmit" value="Submit" data-request-url="@Url.Action("save", "Leave")" class="btn btn-success" style="float:right;" />
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+
+<!-- Bootstrap modal popup -->
+<div class="modal fade" id="AddLeaveModal" tabindex="-1" role="dialog" aria-labelledby="AddLeaveModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header alert alert-danger">
+                <h4 class="modal-title" id="AddLeaveModalLabel">Information</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="success-message">You have already apply for this Leave, Please check once.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-default cancel-alarm" data-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End of the boostrap modal popup --> 

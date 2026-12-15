@@ -1,0 +1,284 @@
+﻿@using CAMS.Models;
+@{LoginModel LoginDetails = (LoginModel)HttpContext.Current.Session["__userDetails"]; }
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title - CAMS</title>
+    <link rel="shortcut icon" href="~/images/favicon.ico" type="images/favicon.ico">
+    @*<link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" />*@
+    @*<script src="//ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>*@
+    @*<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">*@
+    @*<script src="//cdnjs.cloudflare.com/ajax/libs/popper.js/1.13.0/umd/popper.min.js"></script>*@
+    @*<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>*@
+    @*<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>*@
+    @*<link href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />*@
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/customstyle.css" rel="stylesheet" />
+    <link href="~/Content/font-awesome.min.css" rel="stylesheet" />
+    <link href="~/Content/jquery-ui.css" rel="stylesheet" />
+    <link href="~/scripts/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="~/Content/responsive.dataTables.css" rel="stylesheet" />
+    <script src="~/Scripts/jquery.min.js"></script>
+    <script src="~/scripts/jquery.dataTables.min.js"></script>
+    <script src="~/Scripts/dataTables.responsive.min.js"></script>
+    <script src="~/Scripts/popper.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery.validate.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+    <script src="~/Scripts/jquery-ui.js"></script>
+    <script src="~/Scripts/jquery.analogClock.js"></script>
+    <script src="~/Scripts/cams.js"></script>
+</head>
+<body>
+    <!-- Bootstrap NavBar -->
+    <nav class="navbar navbar-expand-md navbar-dark bg-primary fixed-top">
+        <div class="container-fluid">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="navbar-brand" href="#">
+                        <img src="~/images/suzlon-logo.png" class="d-inline-block align-top" alt="">
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a id="show-sidebar" class="btn btn-sm btn-dark d-md-none" href="#">
+                        <i class="fa fa-bars"></i>
+                    </a>
+                </li>
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    @if (LoginDetails != null)
+                    {
+                        <span style="color:#000000;font-weight:normal;">Welcome : </span>  <span style="color:green;font-weight:normal;">@LoginDetails.Name</span><span style="color:#000000;font-weight:normal;"> | </span><span style="color:green;font-weight:normal;">@LoginDetails.Designation</span><span style="color:#000000;font-weight:normal;"> | </span>
+                        <a href="@Url.Action("signout", "Login", null)" data-toggle="tooltip" title="sign-out">
+                            <i class="fa fa-sign-out"></i>
+                        </a>
+                    }
+                </li>
+            </ul>
+        </div>
+        @*<div style="float: right;position: absolute;right: 44px;bottom: 1px;">
+            
+        </div>*@
+    </nav>
+
+    <!-- NavBar END -->
+    <!-- Bootstrap row -->
+    <div class="row" id="body-row">
+        <!-- Sidebar -->
+        <div id="sidebar-container" class="sidebar-expanded d-none d-md-block d-lg-block d-xl-block col-3">
+            <!-- d-* hiddens the Sidebar in smaller devices. Its itens can be kept on the Navbar 'Menu' -->
+            <!-- Bootstrap List Group -->
+            <ul class="list-group sticky-top sticky-offset">
+                <li style="text-align:center;padding-top:5px;">
+                    <div id="myclock"></div>
+                    @*<canvas id="canvas" width="150" height="150"></canvas>*@
+                </li>
+                <!-- Menu with submenu -->
+                <li>
+                    <a href="@Url.Action("Index", "Dashboard", null)" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "Dashboard" ? "active" : "")">
+                        <i class="fa fa-dashboard fa-fw mr-3"></i> Dashboard
+                    </a>
+                </li>
+                @if (LoginDetails.Role.Contains("2") || LoginDetails.Role.Contains("1"))
+                {
+                    <li>
+                        <a href="@Url.Action("List", "Leave")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "Leave" ? "active" : "")">
+                            <i class="fa fa-id-card fa-fw mr-3"></i> Manage Attendance
+                        </a>
+                    </li>
+                    if (LoginDetails.Role.Contains("2"))
+                    {
+                    <li>
+                        @using (Html.BeginForm("TeamReport", "Report", FormMethod.Post))
+                        {
+                            <input type="hidden" name="Team" value="All" />
+                            <input type="hidden" name="TeamId" value="0" />
+                            <input type="hidden" name="month" value="@DateTime.Now.ToString("MMM yyyy")" />
+                            <button type="submit" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "TeamReport" ? "active" : "")">
+                                <i class="fa fa-book fa-fw mr-3"></i> Team Report
+                            </button>
+                        }
+                        @*<a href="@Url.Action("TeamReport", "Report", new { Team = "All", month = DateTime.Now.ToString("MMM yyyy") })" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "TeamReport" ? "active" : "")">
+            <i class="fa fa-book fa-fw mr-3"></i> Team Report
+        </a>*@
+                    </li>
+                    }
+                }
+
+                @if (LoginDetails.Role.Contains("3") || LoginDetails.Role.Contains("4"))
+                {
+                        <li>
+                            @using (Html.BeginForm("CompanyReport", "Report", FormMethod.Post))
+                            {
+                                <input type="hidden" name="CompanyId" value="0" />
+                                <input type="hidden" name="TeamId" value="0" />
+                                <input type="hidden" name="month" value="@DateTime.Now.ToString("MMM yyyy")" />
+                                <button type="submit" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "CompanyReport" ? "active" : "")">
+                                    <i class="fa fa-area-chart fa-fw mr-3"></i> TimeSheet
+                                </button>
+                            }
+                            @*<a href="@Url.Action("CompanyReport", "Report", new { CompanyId = 0, month = DateTime.Now.ToString("MMM yyyy") })" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "CompanyReport" ? "active" : "")">
+            <i class="fa fa-area-chart fa-fw mr-3"></i> TimeSheet
+        </a>*@
+                        </li>
+                }
+
+                @if (LoginDetails.Role.Contains("1"))
+                {
+                    <li>
+                        <a href="@Url.Action("List","Punch")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "Punch" ? "active" : "")">
+                            <i class="fa fa-credit-card fa-fw mr-3"></i> Manual Attendance
+                        </a>
+                    </li>
+                }
+
+                @if (LoginDetails.Role.Contains("6"))
+                {
+                    <li>
+                        <a href="#submenu1" data-toggle="collapse" aria-expanded="true" class="bg-dark list-group-item list-group-item-action flex-column align-items-start">
+                            <div class="d-flex w-100 justify-content-start align-items-center">
+                                <span class="fa fa-cog fa-spin fa-fw mr-3"></span>
+                                <span class="menu-collapsed">Settings</span>
+                                <span class="submenu-icon ml-auto"></span>
+                            </div>
+                        </a>
+                        <div id="submenu1" class="sidebar-submenu @((ViewContext.RouteData.Values["Controller"].ToString() == "Contractor" || ViewContext.RouteData.Values["Controller"].ToString() == "Manager" || ViewContext.RouteData.Values["Controller"].ToString() == "Company") ? "collapsed" : "collapse")">
+                            <a href="@Url.Action("List","Company")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "Company" ? "active" : "")">
+                                <i class="fa fa-angle-double-right"></i> Vendors Company
+                            </a>
+                            <a href="@Url.Action("List","Manager")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "Manager" ? "active" : "")">
+                                <i class="fa fa-angle-double-right"></i> Managers
+                            </a>
+                            <a href="@Url.Action("List","Contractor")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "Contractor" ? "active" : "")">
+                                <i class="fa fa-angle-double-right"></i> Contractors
+                            </a>
+                        </div>
+                    </li>
+                }
+
+                @*@if (LoginDetails.Role == "CManager" || LoginDetails.Role == "LManager" || LoginDetails.Role == "Consultant") {
+                <li>
+                    <a href="@Url.Action("List", "Leave")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "Leave" ? "active" : "")">
+                        <i class="fa fa-id-card fa-fw mr-3"></i> Manage Attendance
+                    </a>
+                </li>
+                }*@
+                @*@if (LoginDetails != null && LoginDetails.RoleId == 5)
+                {
+                    if (LoginDetails.Role == "CManager")
+                    {
+                        <li>
+                            <a href="@Url.Action("TeamReport", "Report", new { Team = "All", month = DateTime.Now.ToString("MMM yyyy") })" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "TeamReport" ? "active" : "")">
+                                <i class="fa fa-book fa-fw mr-3"></i> Team Report
+                            </a>
+                        </li>
+                        <li>
+                            <a href="@Url.Action("CompanyReport", "Report", new { CompanyId = 0, month = DateTime.Now.ToString("MMM yyyy") })" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "CompanyReport" ? "active" : "")">
+                                <i class="fa fa-area-chart fa-fw mr-3"></i> TimeSheet
+                            </a>
+                        </li>
+                    }
+                    else if (LoginDetails.Role == "LManager")
+                    {
+                        <li>
+                            <a href="@Url.Action("TeamReport", "Report", new { Team = "All", month = DateTime.Now.ToString("MMM yyyy") })" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "TeamReport" ? "active" : "")">
+                                <i class="fa fa-book fa-fw mr-3"></i> Team Report
+                            </a>
+                        </li>
+                    }
+                    else if (LoginDetails.Role == "Manager" || LoginDetails.Role == "TManager")
+                    {
+                        <li>
+                            <a href="@Url.Action("CompanyReport", "Report", new { CompanyId = 0, month = DateTime.Now.ToString("MMM yyyy") })" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "CompanyReport" ? "active" : "")">
+                                <i class="fa fa-area-chart fa-fw mr-3"></i> TimeSheet
+                            </a>
+                        </li>
+                    }
+                        <li>
+                            <a href="#submenu1" data-toggle="collapse" aria-expanded="true" class="bg-dark list-group-item list-group-item-action flex-column align-items-start">
+                                <div class="d-flex w-100 justify-content-start align-items-center">
+                                    <span class="fa fa-book fa-fw mr-3"></span>
+                                    <span class="menu-collapsed">Timesheet</span>
+                                    <span class="submenu-icon ml-auto"></span>
+                                </div>
+                            </a>
+                            <div id="submenu1" class="sidebar-submenu collapse show">
+                                <a href="@Url.Action("TeamReport", "Report", new { CompanyId = DBNull.Value, month = DBNull.Value })" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "TeamReport" ? "active" : "")">
+                                    <i class="fa fa-angle-double-right"></i> Team Report
+                                </a>
+                                <a href="@Url.Action("CompanyReport", "Report", new { CompanyId = 0, month = DBNull.Value })" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Action"].ToString() == "CompanyReport" ? "active" : "")">
+                                    <i class="fa fa-angle-double-right"></i> Company Report
+                                </a>
+                            </div>
+                        </li>
+                }
+                else
+                {
+                    <li>
+                        <a href="@Url.Action("List","Punch")" class="list-group-item list-group-item-action bg-dark text-white @(ViewContext.RouteData.Values["Controller"].ToString() == "Punch" ? "active" : "")">
+                            <i class="fa fa-credit-card fa-fw mr-3"></i> Manual Attendance
+                        </a>
+                    </li>
+                }*@
+            </ul>
+            <!-- List Group END-->
+        </div>
+
+
+        <!-- sidebar-container END -->
+        <!-- MAIN -->
+        <div class="col py-3">
+            @RenderBody()
+        </div>
+        <!-- Main Col END -->
+    </div>
+    <!-- body-row END -->
+
+    <!--scripts loaded here-->
+    <script type="text/javascript">
+        $('#myclock').analogClock({
+            size: "150",
+            dialColor: "#cccccc",
+            alarmHandColor:'#456b92',
+            alarmHandTipColor:"#456b92",
+            onAlarm: function () {
+                $('.modal-header').removeClass('alert-danger').addClass('alert-success');
+                $('.success-message').html("you have completed 8 Hour 30 Min!!");
+                $('.accept-prompt').css('display', 'none');
+                $("#workModal").modal('show');
+            }
+        });
+
+        // Hide submenus
+        @*var data = "@ViewContext.RouteData.Values["Controller"].ToString()";
+        if(data != "Report")
+            $('#body-row .collapse').collapse('hide');
+        else
+            $(".align-items-start").addClass("opensubmenu");*@
+
+
+        // sandbox disable popups
+        if (window.self !== window.top && window.name != "view1") {;
+            window.alert = function () {/*disable alert*/ };
+            window.confirm = function () {/*disable confirm*/ };
+            window.prompt = function () {/*disable prompt*/ };
+            window.open = function () {/*disable open*/ };
+        }
+
+        $("#show-sidebar").click(function () {
+            if ($("#sidebar-container").hasClass("d-none")){
+                $("#sidebar-container").removeClass("d-none");
+            }
+            else {
+                $("#sidebar-container").addClass("d-none");
+            }  
+        });
+    </script>
+</body>
+</html>

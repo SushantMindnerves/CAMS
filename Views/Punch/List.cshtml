@@ -1,0 +1,83 @@
+﻿@model IEnumerable<CAMS.Models.PunchModel>
+
+@{
+    ViewBag.Title = "Manual List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="margin:10px;">
+    <h4 style="display:inline;">Manage Manual Attendance</h4>
+    @*<p style="display: inline;padding: 5px;">list of punch</p>*@
+
+    <a href="@Url.Action("Add", "Punch")" class="btn btn-info" style="float:right;">
+        <i class="fa fa-plus icon-white"></i>
+        <span>
+            <strong>Apply Manual Attendance</strong>
+        </span>
+    </a>
+</div>
+<hr />
+<div style="margin:10px;">
+    <table id="ManualPunchtbl" class="display" cellspacing="0" style="font-size:12px;font-family: arial;" border="1">
+        <thead>
+            <tr style="background-color: #627588;color: #fff;">
+                <th>Punch Date</th>
+                <th>Punch Time</th>
+                <th>System Time</th>
+                <th>Type</th>
+                <th>Difference</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Approved By</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var punch in Model)
+            {
+                <tr>
+                    <td>@punch.PunchDate.ToString("dd-MMM-yy")</td>
+                    <td>@punch.PunchTime</td>
+                    <td>@punch.SystemTime</td>
+                    <td>@punch.Type</td>
+                    @if (punch.DiffInMinute == 0) {
+                        <td></td>
+                    } else {
+                        <td>@TimeSpan.FromMinutes(punch.DiffInMinute)</td>
+                    }
+                    <td>@punch.Reason</td>
+                    <td>@punch.status</td>
+                    <td>@punch.ApprovedBy</td>
+                    <td>
+                        @if (punch.status == "Pending") {
+                            <a href="javascript:void(0)" id="@punch.PunchId" class="btn btn-sm punch-cancel-prompt" style="background-color:#ff8080; color:white;" title="Cancel Punch"><i class="fa fa-window-close"></i> Cancel</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Bootstrap modal popup -->
+<div class="modal fade" id="PunchModal" tabindex="-1" role="dialog" aria-labelledby="PunchModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header alert alert-danger">
+                <h4 class="modal-title" id="PunchModalLabel">Information</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="success-message">Are you sure you wish to cancel this Manual Attendance? </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success cancel-confirm" data-request-url="@Url.Action("cancelManualPunch", "Punch")">OK</button>
+                <button class="btn btn-default" id="cancelbtn" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Bootstrap modal popup -->
+
